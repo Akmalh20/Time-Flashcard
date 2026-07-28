@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kad Imbasan Masa Bahasa Cina (几点？)</title>
+    <!-- Tailwind CSS untuk Reka Bentuk Moden -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome untuk Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Kesan Kad Dibalik (3D Flip Effect) */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+    </style>
+</head>
+<body class="bg-slate-100 min-h-screen font-sans flex flex-col justify-between text-slate-800">
+
+    <!-- Header Navigation -->
+    <header class="bg-indigo-600 text-white p-4 shadow-md">
+        <div class="max-w-3xl mx-auto flex justify-between items-center">
+            <h1 class="text-xl md:text-2xl font-bold flex items-center gap-2">
+                <i class="fa-solid font-clock"></i> Belajar Masa (几点？)
+            </h1>
+            <div class="flex gap-2">
+                <button id="btn-mode-study" onclick="switchMode('study')" class="px-3 py-1 rounded bg-indigo-800 text-white text-sm font-semibold hover:bg-indigo-700 transition">
+                    <i class="fa-solid fa-book-open"></i> Kad Imbasan
+                </button>
+                <button id="btn-mode-quiz" onclick="switchMode('quiz')" class="px-3 py-1 rounded bg-indigo-500 text-white text-sm font-semibold hover:bg-indigo-700 transition">
+                    <i class="fa-solid fa-gamepad"></i> Kuiz
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-3xl mx-auto w-full p-4 flex-grow flex flex-col justify-center items-center">
+
+        <!-- MOD 1: KAD IMBASAN (STUDY MODE) -->
+        <div id="study-container" class="w-full flex flex-col items-center">
+            
+            <!-- Arahan Ringkas -->
+            <p class="text-sm text-slate-500 mb-4 text-center">
+                <i class="fa-solid fa-hand-pointer animate-bounce mr-1"></i> Tekan/Klik pada kad untuk melihat jawapan.
+            </p>
+
+            <!-- Kad Imbasan (Flip Card) -->
+            <div class="w-full max-w-md h-[420px] perspective-1000 cursor-pointer" onclick="flipCard()">
+                <div id="card-inner" class="relative w-full h-full duration-500 transform-style-3d shadow-xl rounded-2xl">
+                    
+                    <!-- Muka Depan Kad (Front) -->
+                    <div class="absolute w-full h-full bg-white rounded-2xl p-6 flex flex-col items-center justify-between border-4 border-indigo-200 backface-hidden">
+                        
+                        <!-- Penanda Waktu & Ikon -->
+                        <div class="w-full flex justify-between items-center text-slate-600">
+                            <span id="time-period-tag" class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-amber-100 text-amber-800">
+                                Pagi / Morning
+                            </span>
+                            <div id="time-icon" class="text-2xl text-amber-500">
+                                <i class="fa-solid fa-sun"></i>
+                            </div>
+                        </div>
+
+                        <!-- Canvas Muka Jam Analog -->
+                        <div class="relative flex items-center justify-center my-2">
+                            <canvas id="clock-canvas" width="200" height="200" class="drop-shadow-md"></canvas>
+                        </div>
+
+                        <!-- Soalan Utama -->
+                        <div class="text-center bg-indigo-50 w-full py-3 rounded-xl border border-indigo-100">
+                            <h2 class="text-2xl font-bold text-indigo-900 mb-0.5">现在几点？</h2>
+                            <p class="text-xs font-semibold text-indigo-600">Xiànzài jǐ diǎn?</p>
+                            <p class="text-xs text-slate-500 mt-1">Pukul berapa sekarang? / What time is it now?</p>
+                        </div>
+
+                        <!-- Hint Bawah Kad -->
+                        <div class="text-xs text-slate-400 flex items-center gap-1">
+                            <i class="fa-solid fa-rotate"></i> Tekan untuk balikkan kad
+                        </div>
+                    </div>
+
+                    <!-- Muka Belakang Kad (Back) -->
+                    <div class="absolute w-full h-full bg-indigo-900 text-white rounded-2xl p-6 flex flex-col items-center justify-between border-4 border-indigo-700 backface-hidden rotate-y-180">
+                        
+                        <!-- Header Jawapan -->
+                        <div class="text-xs font-bold uppercase tracking-widest text-indigo-300">
+                            Jawapan / Answer
+                        </div>
+
+                        <!-- Kandungan Jawapan Utama -->
+                        <div class="text-center space-y-3">
+                            <!-- Bahasa Cina -->
+                            <div id="ans-chinese" class="text-4xl md:text-5xl font-extrabold text-amber-300 tracking-wide">
+                                早上八点
+                            </div>
+                            <!-- Pinyin -->
+                            <div id="ans-pinyin" class="text-lg text-indigo-200 font-medium">
+                                zǎoshang bā diǎn
+                            </div>
+                            
+                            <hr class="border-indigo-700/50 my-2 w-3/4 mx-auto">
+
+                            <!-- Terjemahan Bahasa Melayu -->
+                            <div class="space-y-0.5">
+                                <span class="text-xs text-indigo-400 uppercase font-semibold">Bahasa Melayu</span>
+                                <p id="ans-bm" class="text-base font-semibold text-white">Pukul 8:00 Pagi</p>
+                            </div>
+
+                            <!-- Terjemahan English -->
+                            <div class="space-y-0.5">
+                                <span class="text-xs text-indigo-400 uppercase font-semibold">English</span>
+                                <p id="ans-en" class="text-base font-semibold text-white">8:00 AM</p>
+                            </div>
+                        </div>
+
+                        <!-- Petunjuk Bawah -->
+                        <div class="text-xs text-indigo-300 flex items-center gap-1">
+                            <i class="fa-solid fa-rotate"></i> Tekan untuk balik semula
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Kawalan / Navigation Buttons -->
+            <div class="flex gap-4 mt-6 w-full max-w-md justify-between">
+                <button onclick="prevCard()" class="flex-1 bg-white hover:bg-slate-50 text-slate-700 font-bold py-3 px-4 rounded-xl shadow border border-slate-200 flex items-center justify-center gap-2 transition active:scale-95">
+                    <i class="fa-solid fa-chevron-left"></i> Sebelum
+                </button>
+                <button onclick="randomCard()" class="bg-indigo-100 hover:bg-indigo-200 text-indigo-700 font-bold px-4 rounded-xl shadow border border-indigo-200 transition active:scale-95" title="Rawak">
+                    <i class="fa-solid fa-shuffle"></i>
+                </button>
+                <button onclick="nextCard()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-xl shadow flex items-center justify-center gap-2 transition active:scale-95">
+                    Seterusnya <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
+
+        </div>
+
+        <!-- MOD 2: KUIZ (QUIZ MODE) -->
+        <div id="quiz-container" class="w-full max-w-md flex-col items-center hidden">
+            
+            <div class="bg-white rounded-2xl shadow-xl p-6 w-full border-2 border-indigo-100 text-center">
+                
+                <!-- Skor & Status -->
+                <div class="flex justify-between items-center mb-4 text-sm font-bold text-slate-500">
+                    <span>Skor: <span id="quiz-score" class="text-indigo-600">0</span></span>
+                    <span id="quiz-feedback" class="text-xs px-2 py-1 rounded">Pilih jawapan yang betul</span>
+                </div>
+
+                <!-- Jam Soalan Kuiz -->
+                <div class="flex justify-center my-3">
+                    <canvas id="quiz-clock-canvas" width="180" height="180"></canvas>
+                </div>
+
+                <h3 class="text-xl font-bold text-slate-800 mb-1">现在几点？</h3>
+                <p class="text-xs text-slate-400 mb-4">Pilih jawapan yang betul untuk jam di atas:</p>
+
+                <!-- Pilihan Jawapan -->
+                <div id="quiz-options" class="grid grid-cols-1 gap-2.5">
+                    <!-- Option buttons will be generated by JavaScript -->
+                </div>
+
+                <!-- Butang Soalan Seterusnya -->
+                <button id="btn-next-quiz" onclick="generateQuizQuestion()" class="mt-5 w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 rounded-xl hidden transition">
+                    Soalan Seterusnya <i class="fa-solid fa-arrow-right ml-1"></i>
+                </button>
+
+            </div>
+
+        </div>
+
+        <!-- Glosari Ringkas Penanda Waktu -->
+        <div class="mt-8 w-full max-w-md bg-white rounded-xl p-4 shadow-sm border border-slate-200">
+            <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2 flex items-center gap-1">
+                <i class="fa-solid fa-lightbulb text-amber-500"></i> Panduan Penanda Waktu (Bahasa Cina)
+            </h3>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="p-2 bg-slate-50 rounded border border-slate-100">
+                    <span class="font-bold text-indigo-700">早上 (zǎoshang)</span><br>
+                    <span class="text-slate-600">Pagi (6:00am - 11:00am)</span>
+                </div>
+                <div class="p-2 bg-slate-50 rounded border border-slate-100">
+                    <span class="font-bold text-indigo-700">中午 (zhōngwǔ)</span><br>
+                    <span class="text-slate-600">Tengah Hari (12:00pm)</span>
+                </div>
+                <div class="p-2 bg-slate-50 rounded border border-slate-100">
+                    <span class="font-bold text-indigo-700">下午 (xiàwǔ)</span><br>
+                    <span class="text-slate-600">Petang (1:00pm - 6:00pm)</span>
+                </div>
+                <div class="p-2 bg-slate-50 rounded border border-slate-100">
+                    <span class="font-bold text-indigo-700">晚上 (wǎnshang)</span><br>
+                    <span class="text-slate-600">Malam (7:00pm - 11:00pm)</span>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-4 text-xs text-slate-400 border-t border-slate-200 bg-white">
+        Kad Imbasan Masa Bahasa Cina • Sesuai untuk Murid & Pemula
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // Data Angka Bahasa Cina & Pinyin (1 hingga 12)
+        const chineseNumbers = {
+            1: { zh: "一", py: "yī", bm: "Satu", en: "One" },
+            2: { zh: "两", py: "liǎng", bm: "Dua", en: "Two" }, // Guna 两 (liǎng) untuk masa
+            3: { zh: "三", py: "sān", bm: "Tiga", en: "Three" },
+            4: { zh: "四", py: "sì", bm: "Empat", en: "Four" },
+            5: { zh: "五", py: "wǔ", bm: "Lima", en: "Five" },
+            6: { zh: "六", py: "liù", bm: "Enam", en: "Six" },
+            7: { zh: "七", py: "qī", bm: "Tujuh", en: "Seven" },
+            8: { zh: "八", py: "bā", bm: "Lapan", en: "Eight" },
+            9: { zh: "九", py: "jiǔ", bm: "Sembilan", en: "Nine" },
+            10: { zh: "十", py: "shí", bm: "Sepuluh", en: "Ten" },
+            11: { zh: "十一", py: "shíyī", bm: "Sebelas", en: "Eleven" },
+            12: { zh: "十二", py: "shí'èr", bm: "Dua Belas", en: "Twelve" }
+        };
+
+        // Data Penanda Waktu (Time Periods)
+        const timePeriods = [
+            { id: "zǎoshang", zh: "早上", py: "zǎoshang", bm: "Pagi", en: "Morning", icon: "fa-sun", color: "text-amber-500", range: [6, 7, 8, 9, 10, 11] },
+            { id: "zhōngwǔ", zh: "中午", py: "zhōngwǔ", bm: "Tengah Hari", en: "Noon", icon: "fa-sun-plant-wilt", color: "text-orange-500", range: [12] },
+            { id: "xiàwǔ", zh: "下午", py: "xiàwǔ", bm: "Petang", en: "Afternoon", icon: "fa-cloud-sun", color: "text-amber-600", range: [1, 2, 3, 4, 5, 6] },
+            { id: "wǎnshang", zh: "晚上", py: "wǎnshang", bm: "Malam", en: "Night", icon: "fa-moon", color: "text-indigo-400", range: [7, 8, 9, 10, 11] }
+        ];
+
+        // Senarai preset soalan latihan
+        const flashcardsData = [
+            { hour: 8, periodIndex: 0 },  // 8:00 AM (早上)
+            { hour: 10, periodIndex: 0 }, // 10:00 AM (早上)
+            { hour: 12, periodIndex: 1 }, // 12:00 PM (中午)
+            { hour: 2, periodIndex: 2 },  // 2:00 PM (下午)
+            { hour: 5, periodIndex: 2 },  // 5:00 PM (下午)
+            { hour: 8, periodIndex: 3 },  // 8:00 PM (晚上)
+            { hour: 10, periodIndex: 3 }, // 10:00 PM (晚上)
+            { hour: 7, periodIndex: 0 },  // 7:00 AM (早上)
+            { hour: 3, periodIndex: 2 },  // 3:00 PM (下午)
+            { hour: 9, periodIndex: 3 }   // 9:00 PM (晚上)
+        ];
+
+        let currentIndex = 0;
+        let isFlipped = false;
+        let quizScore = 0;
+        let currentQuizAnswer = null;
+
+        // Inisialisasi Aplikasi
+        window.onload = function() {
+            renderCard(currentIndex);
+        };
+
+        // Fungsi Membalikkan Kad
+        function flipCard() {
+            const cardInner = document.getElementById("card-inner");
+            isFlipped = !isFlipped;
+            if (isFlipped) {
+                cardInner.classList.add("rotate-y-180");
+            } else {
+                cardInner.classList.remove("rotate-y-180");
+            }
+        }
+
+        // Paparkan Kad mengikut indeks
+        function renderCard(index) {
+            // Reset kad ke muka depan jika diterbalikkan
+            if (isFlipped) {
+                flipCard();
+            }
+
+            const data = flashcardsData[index];
+            const hourNum = data.hour;
+            const period = timePeriods[data.periodIndex];
+            const numData = chineseNumbers[hourNum];
+
+            // Kemaskini Tag Penanda Waktu & Ikon
+            const tag = document.getElementById("time-period-tag");
+            tag.innerText = `${period.bm} / ${period.en}`;
+            
+            const iconContainer = document.getElementById("time-icon");
+            iconContainer.className = `text-2xl ${period.color}`;
+            iconContainer.innerHTML = `<i class="fa-solid ${period.icon}"></i>`;
+
+            // Lukis Jam Analog
+            drawClock("clock-canvas", hourNum);
+
+            // Kemaskini Jawapan Belakang Kad
+            document.getElementById("ans-chinese").innerText = `${period.zh}${numData.zh}点`;
+            document.getElementById("ans-pinyin").innerText = `${period.py} ${numData.py} diǎn`;
+            document.getElementById("ans-bm").innerText = `Pukul ${hourNum}:00 ${period.bm}`;
+            document.getElementById("ans-en").innerText = `${hourNum}:00 ${period.en === 'Morning' ? 'AM' : period.en === 'Noon' ? 'PM' : period.en === 'Afternoon' ? 'PM' : 'PM'}`;
+        }
+
+        // Navigasi Kad
+        function nextCard() {
+            currentIndex = (currentIndex + 1) % flashcardsData.length;
+            renderCard(currentIndex);
+        }
+
+        function prevCard() {
+            currentIndex = (currentIndex - 1 + flashcardsData.length) % flashcardsData.length;
+            renderCard(currentIndex);
+        }
+
+        function randomCard() {
+            let newIndex;
+            do {
+                newIndex = Math.floor(Math.random() * flashcardsData.length);
+            } while (newIndex === currentIndex);
+            currentIndex = newIndex;
+            renderCard(currentIndex);
+        }
+
+        // Melukis Jam Analog pada Canvas
+        function drawClock(canvasId, hour) {
+            const canvas = document.getElementById(canvasId);
+            const ctx = canvas.getContext("2d");
+            const radius = canvas.height / 2;
+            
+            ctx.resetTransform();
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.translate(radius, radius);
+
+            const r = radius * 0.88;
+
+            // 1. Muka Jam (Bulatan Luar & Dalam)
+            ctx.beginPath();
+            ctx.arc(0, 0, r, 0, 2 * Math.PI);
+            ctx.fillStyle = 'white';
+            ctx.fill();
+            ctx.strokeStyle = '#4f46e5'; // Indigo-600
+            ctx.lineWidth = 6;
+            ctx.stroke();
+
+            // 2. Pusat Jam
+            ctx.beginPath();
+            ctx.arc(0, 0, 5, 0, 2 * Math.PI);
+            ctx.fillStyle = '#1e1b4b';
+            ctx.fill();
+
+            // 3. Nombor Jam (1 - 12)
+            ctx.font = 'bold 14px sans-serif';
+            ctx.textBaseline = 'middle';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#334155';
+
+            for (let num = 1; num <= 12; num++) {
+                let ang = num * Math.PI / 6;
+                ctx.rotate(ang);
+                ctx.translate(0, -r * 0.78);
+                ctx.rotate(-ang);
+                ctx.fillText(num.toString(), 0, 0);
+                ctx.rotate(ang);
+                ctx.translate(0, r * 0.78);
+                ctx.rotate(-ang);
+            }
+
+            // 4. Jarum Minit (Sentiasa di 12 kerana tiada minit dipelajari)
+            drawHand(ctx, 0, r * 0.7, 3, '#94a3b8');
+
+            // 5. Jarum Jam
+            let hourAngle = (hour % 12) * (Math.PI / 6);
+            drawHand(ctx, hourAngle, r * 0.5, 6, '#4f46e5');
+        }
+
+        // Fungsi Pembantu Lukis Jarum Jam
+        function drawHand(ctx, pos, length, width, color) {
+            ctx.beginPath();
+            ctx.lineWidth = width;
+            ctx.lineCap = "round";
+            ctx.strokeStyle = color;
+            ctx.moveTo(0, 0);
+            ctx.rotate(pos);
+            ctx.lineTo(0, -length);
+            ctx.stroke();
+            ctx.rotate(-pos);
+        }
+
+        // Tukar Mod Kad Imbasan / Kuiz
+        function switchMode(mode) {
+            const studyCont = document.getElementById("study-container");
+            const quizCont = document.getElementById("quiz-container");
+            const btnStudy = document.getElementById("btn-mode-study");
+            const btnQuiz = document.getElementById("btn-mode-quiz");
+
+            if (mode === 'study') {
+                studyCont.classList.remove("hidden");
+                quizCont.classList.add("hidden");
+                quizCont.classList.remove("flex");
+                btnStudy.classList.replace("bg-indigo-500", "bg-indigo-800");
+                btnQuiz.classList.replace("bg-indigo-800", "bg-indigo-500");
+            } else {
+                studyCont.classList.add("hidden");
+                quizCont.classList.remove("hidden");
+                quizCont.classList.add("flex");
+                btnQuiz.classList.replace("bg-indigo-500", "bg-indigo-800");
+                btnStudy.classList.replace("bg-indigo-800", "bg-indigo-500");
+                generateQuizQuestion();
+            }
+        }
+
+        // Generasi Soalan Kuiz Rawak
+        function generateQuizQuestion() {
+            document.getElementById("btn-next-quiz").classList.add("hidden");
+            const feedback = document.getElementById("quiz-feedback");
+            feedback.innerText = "Pilih jawapan yang betul";
+            feedback.className = "text-xs px-2 py-1 rounded bg-slate-100 text-slate-600";
+
+            // Pilih soalan betul
+            const randomHour = Math.floor(Math.random() * 12) + 1;
+            let periodObj;
+
+            // Tentukan penanda waktu yang logik
+            if (randomHour >= 6 && randomHour <= 11) {
+                periodObj = timePeriods[Math.random() > 0.5 ? 0 : 3]; // 早上 atau 晚上
+            } else if (randomHour === 12) {
+                periodObj = timePeriods[1]; // 中午
+            } else {
+                periodObj = timePeriods[2]; // 下午
+            }
+
+            const correctNum = chineseNumbers[randomHour];
+            const correctAnswerText = `${periodObj.zh}${correctNum.zh}点`;
+            currentQuizAnswer = correctAnswerText;
+
+            // Lukis Jam Kuiz
+            drawClock("quiz-clock-canvas", randomHour);
+
+            // Buat pilihan jawapan palsu (Distractors)
+            let options = [correctAnswerText];
+
+            while (options.length < 3) {
+                let fakeHour = Math.floor(Math.random() * 12) + 1;
+                let fakePeriod = timePeriods[Math.floor(Math.random() * timePeriods.length)];
+                let fakeText = `${fakePeriod.zh}${chineseNumbers[fakeHour].zh}点`;
+                
+                if (!options.includes(fakeText)) {
+                    options.push(fakeText);
+                }
+            }
+
+            // Shuffle pilihan jawapan
+            options.sort(() => Math.random() - 0.5);
+
+            // Rendert Butang Pilihan
+            const optionsContainer = document.getElementById("quiz-options");
+            optionsContainer.innerHTML = "";
+
+            options.forEach(opt => {
+                const btn = document.createElement("button");
+                btn.className = "w-full py-3 px-4 bg-slate-50 hover:bg-indigo-50 border-2 border-slate-200 hover:border-indigo-300 rounded-xl font-bold text-slate-700 text-lg transition active:scale-95 text-center flex justify-between items-center";
+                btn.innerHTML = `<span>${opt}</span> <i class="fa-regular fa-circle text-slate-300"></i>`;
+                btn.onclick = () => checkQuizAnswer(btn, opt);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        // Semak Jawapan Kuiz
+        function checkQuizAnswer(selectedBtn, selectedOpt) {
+            const allBtns = document.getElementById("quiz-options").querySelectorAll("button");
+            allBtns.forEach(btn => btn.disabled = true);
+
+            const feedback = document.getElementById("quiz-feedback");
+
+            if (selectedOpt === currentQuizAnswer) {
+                selectedBtn.className = "w-full py-3 px-4 bg-emerald-500 border-2 border-emerald-600 text-white rounded-xl font-bold text-lg text-center flex justify-between items-center";
+                selectedBtn.innerHTML = `<span>${selectedOpt}</span> <i class="fa-solid fa-circle-check"></i>`;
+                
+                feedback.innerText = "Tahniah! Betul! 🎉";
+                feedback.className = "text-xs px-2 py-1 rounded bg-emerald-100 text-emerald-700 font-bold";
+
+                quizScore += 10;
+                document.getElementById("quiz-score").innerText = quizScore;
+            } else {
+                selectedBtn.className = "w-full py-3 px-4 bg-rose-500 border-2 border-rose-600 text-white rounded-xl font-bold text-lg text-center flex justify-between items-center";
+                selectedBtn.innerHTML = `<span>${selectedOpt}</span> <i class="fa-solid fa-circle-xmark"></i>`;
+
+                // Tunjukkan jawapan yang betul
+                allBtns.forEach(btn => {
+                    if (btn.innerText.includes(currentQuizAnswer)) {
+                        btn.className = "w-full py-3 px-4 bg-emerald-100 border-2 border-emerald-400 text-emerald-800 rounded-xl font-bold text-lg text-center flex justify-between items-center";
+                    }
+                });
+
+                feedback.innerText = "Salah, cuba lagi!";
+                feedback.className = "text-xs px-2 py-1 rounded bg-rose-100 text-rose-700 font-bold";
+            }
+
+            document.getElementById("btn-next-quiz").classList.remove("hidden");
+        }
+    </script>
+</body>
+</html>
+
